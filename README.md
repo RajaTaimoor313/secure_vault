@@ -1,2 +1,1 @@
-# secure_vault
-
+Secure Password Manager is a Flutter and Python-based cybersecurity project that provides encrypted password storage, secure authentication, password strength analysis, password generation, activity logging, and encrypted backup management. The application follows security best practices such as bcrypt hashing, AES encryption, and secure local storage.
