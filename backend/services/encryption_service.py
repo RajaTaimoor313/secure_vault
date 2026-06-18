@@ -1,44 +1,63 @@
+import base64
+
 from cryptography.fernet import Fernet
-import os
+
+from hashlib import pbkdf2_hmac
 
 
-KEY_FILE = "secret.key"
+def derive_key(
+    master_password,
+    salt
+):
 
-
-def generate_key():
-
-    if not os.path.exists(KEY_FILE):
-
-        key = Fernet.generate_key()
-
-        with open(KEY_FILE, "wb") as key_file:
-            key_file.write(key)
-
-
-def load_key():
-
-    with open(KEY_FILE, "rb") as key_file:
-        return key_file.read()
-
-
-generate_key()
-
-cipher = Fernet(load_key())
-
-
-def encrypt_text(text):
-
-    encrypted_text = cipher.encrypt(
-        text.encode("utf-8")
+    key = pbkdf2_hmac(
+        'sha256',
+        master_password.encode(),
+        salt.encode(),
+        100000,
+        dklen=32
     )
 
-    return encrypted_text.decode("utf-8")
-
-
-def decrypt_text(encrypted_text):
-
-    decrypted_text = cipher.decrypt(
-        encrypted_text.encode("utf-8")
+    return base64.urlsafe_b64encode(
+        key
     )
 
-    return decrypted_text.decode("utf-8")
+
+def encrypt_text(
+    text,
+    master_password,
+    salt
+):
+
+    key = derive_key(
+        master_password,
+        salt
+    )
+
+    cipher = Fernet(key)
+
+    encrypted = cipher.encrypt(
+        text.encode()
+    )
+
+    return encrypted.decode()
+
+
+def decrypt_text(
+    encrypted_text,
+    master_password,
+    salt
+):
+
+    key = derive_key(
+        master_password,
+        salt
+    )
+
+    cipher = Fernet(key)
+
+    decrypted = cipher.decrypt(
+        encrypted_text.encode()
+    )
+
+    return decrypted.decode()

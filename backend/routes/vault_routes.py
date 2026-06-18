@@ -15,6 +15,10 @@ from services.encryption_service import (
     decrypt_text
 )
 
+from services.session_service import (
+    get_session
+)
+
 vault_bp = Blueprint(
     "vault",
     __name__
@@ -35,6 +39,13 @@ def test():
 )
 def add_new_password():
 
+    session = get_session()
+
+    if not session["master_password"]:
+        return {
+            "error": "Login Required"
+        }, 401
+
     data = request.get_json()
 
     site_name = data.get("site_name")
@@ -43,18 +54,10 @@ def add_new_password():
     password = data.get("password")
     category = data.get("category")
 
-    if not site_name:
-        return {
-            "error": "Site Name Required"
-        }, 400
-
-    if not password:
-        return {
-            "error": "Password Required"
-        }, 400
-
     encrypted_password = encrypt_text(
-        password
+        password,
+        session["master_password"],
+        session["salt"]
     )
 
     add_password(
@@ -80,6 +83,13 @@ def add_new_password():
 )
 def all_passwords():
 
+    session = get_session()
+
+    if not session["master_password"]:
+        return {
+            "error": "Login Required"
+        }, 401
+
     records = get_all_passwords()
 
     result = []
@@ -92,7 +102,9 @@ def all_passwords():
             "username": row["username"],
             "email": row["email"],
             "password": decrypt_text(
-                row["encrypted_password"]
+                row["encrypted_password"],
+                session["master_password"],
+                session["salt"]
             ),
             "category": row["category"]
         })

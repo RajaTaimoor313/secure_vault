@@ -1,9 +1,15 @@
 from flask import Blueprint, request
 
 from database import get_connection
+
 from services.auth_service import (
     hash_password,
-    verify_password
+    verify_password,
+    generate_salt
+)
+
+from services.session_service import (
+    create_session
 )
 
 auth_bp = Blueprint(
@@ -51,14 +57,29 @@ def create_master_password():
             "error": "Master Password Already Exists"
         }, 400
 
-    hashed_password = hash_password(password)
+    hashed_password = hash_password(
+        password
+    )
+
+    salt = generate_salt()
 
     cursor.execute(
         """
-        INSERT INTO users(master_hash)
-        VALUES(?)
+        INSERT INTO users
+        (
+            master_hash,
+            salt
+        )
+        VALUES
+        (
+            ?,
+            ?
+        )
         """,
-        (hashed_password,)
+        (
+            hashed_password,
+            salt
+        )
     )
 
     conn.commit()
@@ -134,6 +155,11 @@ def login():
             "success": False,
             "message": "Invalid Password"
         }, 401
+
+    create_session(
+        password,
+        user["salt"]
+    )
 
     return {
         "success": True,
