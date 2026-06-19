@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 
+import '../services/auth_service.dart';
+import 'dashboard_screen.dart';
+
 class LoginScreen
     extends StatefulWidget {
   const LoginScreen({
@@ -17,8 +20,52 @@ class _LoginScreenState
   final passwordController =
       TextEditingController();
 
+  bool isLoading = false;
+
+  Future<void> login() async {
+
+    setState(() {
+      isLoading = true;
+    });
+
+    final success =
+        await AuthService().login(
+      passwordController.text,
+    );
+
+    if (!mounted) return;
+
+    setState(() {
+      isLoading = false;
+    });
+
+    if (success) {
+
+      Navigator.pushReplacement(
+        context,
+        MaterialPageRoute(
+          builder: (_) =>
+              const DashboardScreen(),
+        ),
+      );
+
+    } else {
+
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Invalid Password',
+          ),
+        ),
+      );
+    }
+  }
+
   @override
-  Widget build(BuildContext context) {
+  Widget build(
+      BuildContext context) {
 
     return Scaffold(
       appBar: AppBar(
@@ -27,9 +74,8 @@ class _LoginScreenState
         ),
       ),
       body: Padding(
-        padding: const EdgeInsets.all(
-          20,
-        ),
+        padding:
+            const EdgeInsets.all(20),
         child: Column(
           children: [
 
@@ -49,10 +95,15 @@ class _LoginScreenState
             ),
 
             ElevatedButton(
-              onPressed: () {},
-              child: const Text(
-                'Login',
-              ),
+              onPressed:
+                  isLoading
+                      ? null
+                      : login,
+              child: isLoading
+                  ? const CircularProgressIndicator()
+                  : const Text(
+                      'Login',
+                    ),
             )
           ],
         ),

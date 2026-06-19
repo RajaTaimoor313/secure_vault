@@ -17,4 +17,27 @@ class AuthService {
 
     return data['exists'];
   }
+
+  Future<bool> login(
+      String password) async {
+    final response = await http.post(
+      Uri.parse(
+        '${ApiService.baseUrl}/auth/login',
+      ),
+      headers: {
+        'Content-Type':
+            'application/json'
+      },
+      body: jsonEncode({
+        'password': password,
+      }),
+    );
+
+    if (response.statusCode ==
+        200) {
+      return true;
+    }
+
+    return false;
+  }
 }
