@@ -53,8 +53,92 @@ class _DashboardScreenState
         await VaultService()
             .deletePassword(id);
 
+    if (!mounted) return;
+
     if (success) {
       await loadPasswords();
+
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Password Deleted',
+          ),
+        ),
+      );
+    } else {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Failed To Delete Password',
+          ),
+        ),
+      );
+    }
+  }
+
+  Future<void> showDeleteDialog(
+      Map item) async {
+    final result =
+        await showDialog<bool>(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text(
+            'Delete Password?',
+          ),
+          content: Column(
+            mainAxisSize:
+                MainAxisSize.min,
+            crossAxisAlignment:
+                CrossAxisAlignment.start,
+            children: [
+              Text(
+                'Site: ${item['site_name']}',
+              ),
+              const SizedBox(
+                height: 10,
+              ),
+              const Text(
+                'This action cannot be undone.',
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () {
+                Navigator.pop(
+                  context,
+                  false,
+                );
+              },
+              child: const Text(
+                'Cancel',
+              ),
+            ),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.pop(
+                  context,
+                  true,
+                );
+              },
+              child: const Text(
+                'Delete',
+              ),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (result == true) {
+      await deletePassword(
+        item['id'],
+      );
     }
   }
 
@@ -111,26 +195,26 @@ class _DashboardScreenState
       BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-  title: const Text(
-    'Secure Vault',
-  ),
-  actions: [
-    IconButton(
-      icon: const Icon(
-        Icons.password,
-      ),
-      onPressed: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(
-            builder: (_) =>
-                const PasswordGeneratorScreen(),
+        title: const Text(
+          'Secure Vault',
+        ),
+        actions: [
+          IconButton(
+            icon: const Icon(
+              Icons.password,
+            ),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) =>
+                      const PasswordGeneratorScreen(),
+                ),
+              );
+            },
           ),
-        );
-      },
-    ),
-  ],
-),
+        ],
+      ),
       body: loading
           ? const Center(
               child:
@@ -169,7 +253,6 @@ class _DashboardScreenState
                       ),
                     ),
                   ),
-
                   Expanded(
                     child:
                         filteredPasswords
@@ -236,9 +319,8 @@ class _DashboardScreenState
                                         ),
                                         onPressed:
                                             () {
-                                          deletePassword(
-                                            item[
-                                                'id'],
+                                          showDeleteDialog(
+                                            item,
                                           );
                                         },
                                       ),

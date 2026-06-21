@@ -30,6 +30,93 @@ class _AddPasswordScreenState
 
   bool isLoading = false;
 
+  bool hasStartedTypingPassword = false;
+
+  bool hidePassword = true;
+
+  String strengthText = 'Weak';
+
+  Color strengthColor = Colors.red;
+
+void checkPasswordStrength(
+    String password) {
+
+  int score = 0;
+
+  if (password.length >= 8) {
+    score++;
+  }
+
+  if (password.length >= 12) {
+    score++;
+  }
+
+  if (RegExp(r'[A-Z]')
+      .hasMatch(password)) {
+    score++;
+  }
+
+  if (RegExp(r'[a-z]')
+      .hasMatch(password)) {
+    score++;
+  }
+
+  if (RegExp(r'[0-9]')
+      .hasMatch(password)) {
+    score++;
+  }
+
+  if (RegExp(
+    r'[!@#\$%^&*(),.?":{}|<>]',
+  ).hasMatch(password)) {
+    score++;
+  }
+
+  setState(() {
+
+    if (score <= 2) {
+
+      strengthText =
+          'Very Weak';
+
+      strengthColor =
+          Colors.red;
+
+    } else if (score == 3) {
+
+      strengthText =
+          'Weak';
+
+      strengthColor =
+          Colors.orange;
+
+    } else if (score == 4) {
+
+      strengthText =
+          'Medium';
+
+      strengthColor =
+          Colors.amber;
+
+    } else if (score == 5) {
+
+      strengthText =
+          'Strong';
+
+      strengthColor =
+          Colors.green;
+
+    } else {
+
+      strengthText =
+          'Very Strong';
+
+      strengthColor =
+          Colors.teal;
+    }
+  });
+}
+
   Future<void> savePassword() async {
 
     setState(() {
@@ -109,7 +196,9 @@ class _AddPasswordScreenState
               ),
             ),
 
-            const SizedBox(height: 15),
+            const SizedBox(
+              height: 15,
+            ),
 
             TextField(
               controller:
@@ -121,7 +210,9 @@ class _AddPasswordScreenState
               ),
             ),
 
-            const SizedBox(height: 15),
+            const SizedBox(
+              height: 15,
+            ),
 
             TextField(
               controller:
@@ -133,20 +224,159 @@ class _AddPasswordScreenState
               ),
             ),
 
-            const SizedBox(height: 15),
+            const SizedBox(
+              height: 15,
+            ),
 
             TextField(
               controller:
                   passwordController,
-              obscureText: true,
+              obscureText:
+                  hidePassword,
+              onChanged: (value) {
+
+  if (!hasStartedTypingPassword) {
+
+    setState(() {
+
+      hasStartedTypingPassword =
+          true;
+    });
+  }
+
+  checkPasswordStrength(
+    value,
+  );
+},
               decoration:
-                  const InputDecoration(
+                  InputDecoration(
                 labelText:
                     'Password',
+                suffixIcon:
+                    IconButton(
+                  onPressed: () {
+
+                    setState(() {
+
+                      hidePassword =
+                          !hidePassword;
+                    });
+                  },
+                  icon: Icon(
+                    hidePassword
+                        ? Icons.visibility
+                        : Icons
+                            .visibility_off,
+                  ),
+                ),
               ),
             ),
 
-            const SizedBox(height: 15),
+            const SizedBox(
+              height: 10,
+            ),
+
+            if (hasStartedTypingPassword)
+              Row(
+                children: [
+
+                  const Text(
+                    'Strength: ',
+                  ),
+
+                  Text(
+                    strengthText,
+                    style: TextStyle(
+                      color:
+                          strengthColor,
+                      fontWeight:
+                          FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+
+            if (hasStartedTypingPassword &&
+                (strengthText ==
+        'Very Weak' ||
+    strengthText ==
+        'Weak' ||
+    strengthText ==
+        'Medium'))
+  Container(
+    width: double.infinity,
+    margin:
+        const EdgeInsets.only(
+      top: 12,
+    ),
+    padding:
+        const EdgeInsets.all(
+      12,
+    ),
+    decoration:
+        BoxDecoration(
+      color: Colors.orange
+          .withValues(
+        alpha: 0.1,
+      ),
+      borderRadius:
+          BorderRadius.circular(
+        12,
+      ),
+      border: Border.all(
+        color:
+            Colors.orange,
+      ),
+    ),
+    child: const Row(
+      crossAxisAlignment:
+          CrossAxisAlignment.start,
+      children: [
+
+        Icon(
+          Icons.warning_amber,
+          color:
+              Colors.orange,
+        ),
+
+        SizedBox(
+          width: 10,
+        ),
+
+        Expanded(
+          child: Column(
+            crossAxisAlignment:
+                CrossAxisAlignment
+                    .start,
+            children: [
+
+              Text(
+                'Security Recommendation',
+                style:
+                    TextStyle(
+                  fontWeight:
+                      FontWeight
+                          .bold,
+                ),
+              ),
+
+              SizedBox(
+                height: 4,
+              ),
+
+              Text(
+                'You should change this password or generate a stronger one.',
+              ),
+            ],
+          ),
+        ),
+      ],
+    ),
+  ),
+
+            const SizedBox(
+              height: 15,
+            ),
 
             TextField(
               controller:
@@ -158,11 +388,15 @@ class _AddPasswordScreenState
               ),
             ),
 
-            const SizedBox(height: 30),
+            const SizedBox(
+              height: 30,
+            ),
 
             SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
+              width:
+                  double.infinity,
+              child:
+                  ElevatedButton(
                 onPressed:
                     isLoading
                         ? null
