@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 
 import 'password_generator_screen.dart';
+import '../widgets/security_score_card.dart';
 import '../widgets/password_details_dialog.dart';
+import '../widgets/reused_password_alert.dart';
 import '../services/vault_service.dart';
 import 'add_password_screen.dart';
 
@@ -17,9 +19,20 @@ class DashboardScreen extends StatefulWidget {
 
 class _DashboardScreenState
     extends State<DashboardScreen> {
+
+      int securityScore = 100;
+
+int weakPasswords = 0;
+
+int strongPasswords = 0;
+
+int uniquePasswords = 0;
   List passwords = [];
 
   List filteredPasswords = [];
+
+  List<Map<String, dynamic>>
+      reusedPasswords = [];
 
   bool loading = true;
 
@@ -33,22 +46,163 @@ class _DashboardScreenState
     loadPasswords();
   }
 
+void detectReusedPasswords() {
+
+  Map<String, List<String>>
+      passwordGroups = {};
+
+  for (var item in passwords) {
+
+    final password =
+        item['password']
+            .toString();
+
+    final site =
+        item['site_name']
+            .toString();
+
+    if (!passwordGroups
+        .containsKey(password)) {
+
+      passwordGroups[
+          password] = [];
+    }
+
+    passwordGroups[
+            password]!
+        .add(site);
+  }
+
+  List<Map<String, dynamic>>
+      results = [];
+
+  passwordGroups.forEach(
+    (password, sites) {
+
+      if (sites.length > 1) {
+
+        results.add({
+          'password': password,
+          'count': sites.length,
+          'sites': sites,
+        });
+      }
+    },
+  );
+
+  reusedPasswords = results;
+}
+
+void calculateSecurityScore() {
+
+  int score = 100;
+
+  int weak = 0;
+
+  int strong = 0;
+
+  Set<String> unique = {};
+
+  for (var item in passwords) {
+
+    final password =
+        item['password']
+            .toString();
+
+    unique.add(password);
+
+    int strengthScore = 0;
+
+    if (password.length >= 8) {
+      strengthScore++;
+    }
+
+    if (password.length >= 12) {
+      strengthScore++;
+    }
+
+    if (RegExp(r'[A-Z]')
+        .hasMatch(password)) {
+      strengthScore++;
+    }
+
+    if (RegExp(r'[a-z]')
+        .hasMatch(password)) {
+      strengthScore++;
+    }
+
+    if (RegExp(r'[0-9]')
+        .hasMatch(password)) {
+      strengthScore++;
+    }
+
+    if (RegExp(
+      r'[!@#\$%^&*(),.?":{}|<>]',
+    ).hasMatch(password)) {
+      strengthScore++;
+    }
+
+    if (strengthScore <= 2) {
+
+      weak++;
+
+      score -= 15;
+
+    } else if (strengthScore <= 4) {
+
+      weak++;
+
+      score -= 5;
+
+    } else {
+
+      strong++;
+    }
+  }
+
+  score -=
+      reusedPasswords.length *
+          20;
+
+  if (score < 0) {
+    score = 0;
+  }
+
+  securityScore =
+      score;
+
+  weakPasswords =
+      weak;
+
+  strongPasswords =
+      strong;
+
+  uniquePasswords =
+      unique.length;
+}
+
   Future<void> loadPasswords() async {
+
     final data =
         await VaultService()
             .getPasswords();
 
+    passwords = data;
+
+    filteredPasswords = data;
+
+    detectReusedPasswords();
+
+    calculateSecurityScore();
+
     setState(() {
-      passwords = data;
-
-      filteredPasswords = data;
-
       loading = false;
     });
   }
 
   Future<void> deletePassword(
       int id) async {
+
     final success =
         await VaultService()
             .deletePassword(id);
@@ -56,6 +210,7 @@ class _DashboardScreenState
     if (!mounted) return;
 
     if (success) {
+
       await loadPasswords();
 
       ScaffoldMessenger.of(
@@ -67,7 +222,9 @@ class _DashboardScreenState
           ),
         ),
       );
+
     } else {
+
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(
@@ -82,10 +239,12 @@ class _DashboardScreenState
 
   Future<void> showDeleteDialog(
       Map item) async {
+
     final result =
         await showDialog<bool>(
       context: context,
       builder: (context) {
+
         return AlertDialog(
           title: const Text(
             'Delete Password?',
@@ -96,20 +255,25 @@ class _DashboardScreenState
             crossAxisAlignment:
                 CrossAxisAlignment.start,
             children: [
+
               Text(
                 'Site: ${item['site_name']}',
               ),
+
               const SizedBox(
                 height: 10,
               ),
+
               const Text(
                 'This action cannot be undone.',
               ),
             ],
           ),
           actions: [
+
             TextButton(
               onPressed: () {
+
                 Navigator.pop(
                   context,
                   false,
@@ -119,8 +283,10 @@ class _DashboardScreenState
                 'Cancel',
               ),
             ),
+
             ElevatedButton(
               onPressed: () {
+
                 Navigator.pop(
                   context,
                   true,
@@ -136,6 +302,7 @@ class _DashboardScreenState
     );
 
     if (result == true) {
+
       await deletePassword(
         item['id'],
       );
@@ -144,8 +311,11 @@ class _DashboardScreenState
 
   void searchPasswords(
       String query) {
+
     if (query.isEmpty) {
+
       setState(() {
+
         filteredPasswords =
             passwords;
       });
@@ -156,6 +326,7 @@ class _DashboardScreenState
     final results =
         passwords.where(
       (item) {
+
         final site =
             item['site_name']
                 .toString()
@@ -174,6 +345,7 @@ class _DashboardScreenState
     ).toList();
 
     setState(() {
+
       filteredPasswords =
           results;
     });
@@ -181,6 +353,7 @@ class _DashboardScreenState
 
   void showPasswordDialog(
       Map item) {
+
     showDialog(
       context: context,
       builder: (_) =>
@@ -193,17 +366,20 @@ class _DashboardScreenState
   @override
   Widget build(
       BuildContext context) {
+
     return Scaffold(
       appBar: AppBar(
         title: const Text(
           'Secure Vault',
         ),
         actions: [
+
           IconButton(
             icon: const Icon(
               Icons.password,
             ),
             onPressed: () {
+
               Navigator.push(
                 context,
                 MaterialPageRoute(
@@ -225,6 +401,24 @@ class _DashboardScreenState
                   loadPasswords,
               child: Column(
                 children: [
+
+                  SecurityScoreCard(
+  score: securityScore,
+  weakPasswords:
+      weakPasswords,
+  reusedPasswords:
+      reusedPasswords.length,
+  strongPasswords:
+      strongPasswords,
+  uniquePasswords:
+      uniquePasswords,
+),
+
+                  ReusedPasswordAlert(
+                    reusedPasswords:
+                        reusedPasswords,
+                  ),
+
                   Padding(
                     padding:
                         const EdgeInsets.all(
@@ -253,6 +447,7 @@ class _DashboardScreenState
                       ),
                     ),
                   ),
+
                   Expanded(
                     child:
                         filteredPasswords
@@ -260,10 +455,12 @@ class _DashboardScreenState
                             ? ListView(
                                 children:
                                     const [
+
                                   SizedBox(
                                     height:
                                         250,
                                   ),
+
                                   Center(
                                     child:
                                         Text(
@@ -282,6 +479,7 @@ class _DashboardScreenState
                                   context,
                                   index,
                                 ) {
+
                                   final item =
                                       filteredPasswords[
                                           index];
@@ -296,6 +494,7 @@ class _DashboardScreenState
                                         ListTile(
                                       onTap:
                                           () {
+
                                         showPasswordDialog(
                                           item,
                                         );
@@ -319,6 +518,7 @@ class _DashboardScreenState
                                         ),
                                         onPressed:
                                             () {
+
                                           showDeleteDialog(
                                             item,
                                           );
@@ -335,6 +535,7 @@ class _DashboardScreenState
       floatingActionButton:
           FloatingActionButton(
         onPressed: () async {
+
           await Navigator.push(
             context,
             MaterialPageRoute(
@@ -343,7 +544,7 @@ class _DashboardScreenState
             ),
           );
 
-          loadPasswords();
+          await loadPasswords();
         },
         child: const Icon(
           Icons.add,
