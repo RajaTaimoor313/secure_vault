@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
-
+import '../services/export_service.dart';
 import 'password_generator_screen.dart';
+import '../services/inactivity_service.dart';
+import 'login_screen.dart';
 import '../widgets/security_score_card.dart';
 import '../widgets/password_details_dialog.dart';
 import '../widgets/reused_password_alert.dart';
@@ -39,12 +41,58 @@ int uniquePasswords = 0;
   final searchController =
       TextEditingController();
 
-  @override
-  void initState() {
-    super.initState();
+@override
+void initState() {
+  super.initState();
 
-    loadPasswords();
+  loadPasswords();
+
+  setupAutoLock();
+}
+
+Future<void> exportCsv() async {
+
+  try {
+
+    final path =
+        await ExportService()
+            .exportPasswords(
+      passwords,
+    );
+
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(
+      SnackBar(
+        content: Text(
+          'CSV Exported:\n$path',
+        ),
+        duration:
+            const Duration(
+          seconds: 5,
+        ),
+      ),
+    );
+
+  } catch (e) {
+
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(
+      SnackBar(
+        content: Text(
+          'Export Failed: $e',
+        ),
+      ),
+    );
   }
+}
+
+void registerActivity() {
+  InactivityService().resetTimer();
+}
 
 void detectReusedPasswords() {
 
@@ -91,6 +139,35 @@ void detectReusedPasswords() {
   );
 
   reusedPasswords = results;
+}
+
+void setupAutoLock() {
+
+  InactivityService().onTimeout = () {
+
+    if (!mounted) return;
+
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(
+        builder: (_) =>
+            const LoginScreen(),
+      ),
+      (route) => false,
+    );
+
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Session expired. Please login again.',
+        ),
+      ),
+    );
+  };
+
+  InactivityService().startTimer();
 }
 
 void calculateSecurityScore() {
@@ -363,17 +440,31 @@ void calculateSecurityScore() {
     );
   }
 
-  @override
-  Widget build(
-      BuildContext context) {
+@override
+Widget build(
+    BuildContext context) {
 
-    return Scaffold(
+return MouseRegion(
+  onHover: (_) {
+    registerActivity();
+  },
+  child: Listener(
+    onPointerDown: (_) {
+      registerActivity();
+    },
+    child: Scaffold(
       appBar: AppBar(
         title: const Text(
           'Secure Vault',
         ),
         actions: [
-
+IconButton(
+  icon: const Icon(
+    Icons.download,
+  ),
+  tooltip: 'Export CSV',
+  onPressed: exportCsv,
+),
           IconButton(
             icon: const Icon(
               Icons.password,
@@ -550,6 +641,17 @@ void calculateSecurityScore() {
           Icons.add,
         ),
       ),
+    ),
+  ),
     );
   }
+  @override
+void dispose() {
+
+  InactivityService().stopTimer();
+
+  searchController.dispose();
+
+  super.dispose();
+}
 }
