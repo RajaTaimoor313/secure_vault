@@ -7,34 +7,22 @@ import 'api_service.dart';
 class AuthService {
   Future<bool> masterPasswordExists() async {
     final response = await http.get(
-      Uri.parse(
-        '${ApiService.baseUrl}/auth/master-password-exists',
-      ),
+      Uri.parse('${ApiService.baseUrl}/auth/master-password-exists'),
     );
 
-    final data =
-        jsonDecode(response.body);
+    final data = jsonDecode(response.body);
 
     return data['exists'];
   }
 
-  Future<bool> login(
-      String password) async {
+  Future<bool> login(String password) async {
     final response = await http.post(
-      Uri.parse(
-        '${ApiService.baseUrl}/auth/login',
-      ),
-      headers: {
-        'Content-Type':
-            'application/json'
-      },
-      body: jsonEncode({
-        'password': password,
-      }),
+      Uri.parse('${ApiService.baseUrl}/auth/login'),
+      headers: {'Content-Type': 'application/json'},
+      body: jsonEncode({'password': password}),
     );
 
-    if (response.statusCode ==
-        200) {
+    if (response.statusCode == 200) {
       return true;
     }
 

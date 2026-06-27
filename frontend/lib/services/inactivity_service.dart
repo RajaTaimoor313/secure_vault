@@ -1,12 +1,9 @@
 import 'dart:async';
 
 class InactivityService {
+  static final InactivityService _instance = InactivityService._internal();
 
-  static final InactivityService _instance =
-      InactivityService._internal();
-
-  factory InactivityService() =>
-      _instance;
+  factory InactivityService() => _instance;
 
   InactivityService._internal();
 
@@ -15,19 +12,13 @@ class InactivityService {
   VoidCallback? onTimeout;
 
   void startTimer() {
-
     stopTimer();
 
-    _timer = Timer(
-      const Duration(
-        seconds: 60,
-      ),
-      () {
-        if (onTimeout != null) {
-          onTimeout!();
-        }
-      },
-    );
+    _timer = Timer(const Duration(seconds: 60), () {
+      if (onTimeout != null) {
+        onTimeout!();
+      }
+    });
   }
 
   void resetTimer() {

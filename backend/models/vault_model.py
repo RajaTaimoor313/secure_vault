@@ -1,13 +1,7 @@
 from database import get_connection
 
 
-def add_password(
-    site_name,
-    username,
-    email,
-    encrypted_password,
-    category
-):
+def add_password(site_name, username, email, encrypted_password, category):
 
     conn = get_connection()
 
@@ -25,13 +19,7 @@ def add_password(
         )
         VALUES (?, ?, ?, ?, ?)
         """,
-        (
-            site_name,
-            username,
-            email,
-            encrypted_password,
-            category
-        )
+        (site_name, username, email, encrypted_password, category),
     )
 
     conn.commit()
@@ -44,13 +32,11 @@ def get_all_passwords():
 
     cursor = conn.cursor()
 
-    cursor.execute(
-        """
+    cursor.execute("""
         SELECT *
         FROM vault
         ORDER BY id DESC
-        """
-    )
+        """)
 
     passwords = cursor.fetchall()
 
@@ -70,7 +56,7 @@ def delete_password(password_id):
         DELETE FROM vault
         WHERE id = ?
         """,
-        (password_id,)
+        (password_id,),
     )
 
     conn.commit()

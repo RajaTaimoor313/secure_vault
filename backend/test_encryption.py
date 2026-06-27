@@ -1,7 +1,4 @@
-from services.encryption_service import (
-    encrypt_text,
-    decrypt_text
-)
+from services.encryption_service import encrypt_text, decrypt_text
 
 text = "MyPassword123"
 

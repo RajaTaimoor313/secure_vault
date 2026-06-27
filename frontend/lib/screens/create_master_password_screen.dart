@@ -1,60 +1,37 @@
 import 'package:flutter/material.dart';
 
-class CreateMasterPasswordScreen
-    extends StatefulWidget {
-  const CreateMasterPasswordScreen({
-    super.key,
-  });
+class CreateMasterPasswordScreen extends StatefulWidget {
+  const CreateMasterPasswordScreen({super.key});
 
   @override
-  State<CreateMasterPasswordScreen>
-      createState() =>
-          _CreateMasterPasswordScreenState();
+  State<CreateMasterPasswordScreen> createState() =>
+      _CreateMasterPasswordScreenState();
 }
 
 class _CreateMasterPasswordScreenState
     extends State<CreateMasterPasswordScreen> {
-
-  final passwordController =
-      TextEditingController();
+  final passwordController = TextEditingController();
 
   @override
   Widget build(BuildContext context) {
-
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          'Create Master Password',
-        ),
-      ),
+      appBar: AppBar(title: const Text('Create Master Password')),
       body: Padding(
-        padding: const EdgeInsets.all(
-          20,
-        ),
+        padding: const EdgeInsets.all(20),
         child: Column(
           children: [
-
             TextField(
-              controller:
-                  passwordController,
+              controller: passwordController,
               obscureText: true,
-              decoration:
-                  const InputDecoration(
-                labelText:
-                    'Master Password',
-              ),
+              decoration: const InputDecoration(labelText: 'Master Password'),
             ),
 
-            const SizedBox(
-              height: 20,
-            ),
+            const SizedBox(height: 20),
 
             ElevatedButton(
               onPressed: () {},
-              child: const Text(
-                'Create Password',
-              ),
-            )
+              child: const Text('Create Password'),
+            ),
           ],
         ),
       ),

@@ -9,28 +9,17 @@ app = Flask(__name__)
 
 CORS(app)
 
-app.register_blueprint(
-    auth_bp,
-    url_prefix="/auth"
-)
+app.register_blueprint(auth_bp, url_prefix="/auth")
 
-app.register_blueprint(
-    vault_bp,
-    url_prefix="/vault"
-)
+app.register_blueprint(vault_bp, url_prefix="/vault")
 
-app.register_blueprint(
-    logs_bp,
-    url_prefix="/logs"
-)
+app.register_blueprint(logs_bp, url_prefix="/logs")
 
 
 @app.route("/")
 def home():
 
-    return {
-        "message": "Secure Vault Backend Running"
-    }
+    return {"message": "Secure Vault Backend Running"}
 
 
 if __name__ == "__main__":

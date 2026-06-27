@@ -12,8 +12,8 @@ dependencies:
     sdk: flutter
 
   cupertino_icons: ^1.0.8
-  http: ^1.6.0
-  path_provider: ^2.1.6
+  http:
+  path_provider:
 
 dev_dependencies:
   flutter_test:

@@ -4,9 +4,7 @@ conn = get_connection()
 
 cursor = conn.cursor()
 
-cursor.execute(
-    "DELETE FROM users"
-)
+cursor.execute("DELETE FROM users")
 
 conn.commit()
 conn.close()

@@ -20,7 +20,7 @@ def add_log(action):
             datetime('now')
         )
         """,
-        (action,)
+        (action,),
     )
 
     conn.commit()
@@ -33,13 +33,11 @@ def get_logs():
 
     cursor = conn.cursor()
 
-    cursor.execute(
-        """
+    cursor.execute("""
         SELECT *
         FROM logs
         ORDER BY id DESC
-        """
-    )
+        """)
 
     logs = cursor.fetchall()
 

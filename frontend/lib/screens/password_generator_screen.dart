@@ -3,20 +3,15 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-class PasswordGeneratorScreen
-    extends StatefulWidget {
-  const PasswordGeneratorScreen({
-    super.key,
-  });
+class PasswordGeneratorScreen extends StatefulWidget {
+  const PasswordGeneratorScreen({super.key});
 
   @override
-  State<PasswordGeneratorScreen>
-      createState() =>
-          _PasswordGeneratorScreenState();
+  State<PasswordGeneratorScreen> createState() =>
+      _PasswordGeneratorScreenState();
 }
 
-class _PasswordGeneratorScreenState
-    extends State<PasswordGeneratorScreen> {
+class _PasswordGeneratorScreenState extends State<PasswordGeneratorScreen> {
   double length = 16;
 
   bool uppercase = true;
@@ -30,13 +25,11 @@ class _PasswordGeneratorScreenState
     String chars = '';
 
     if (uppercase) {
-      chars +=
-          'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+      chars += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
     }
 
     if (lowercase) {
-      chars +=
-          'abcdefghijklmnopqrstuvwxyz';
+      chars += 'abcdefghijklmnopqrstuvwxyz';
     }
 
     if (numbers) {
@@ -53,37 +46,24 @@ class _PasswordGeneratorScreenState
 
     final random = Random();
 
-    generatedPassword =
-        List.generate(
+    generatedPassword = List.generate(
       length.toInt(),
-      (index) =>
-          chars[random.nextInt(
-        chars.length,
-      )],
+      (index) => chars[random.nextInt(chars.length)],
     ).join();
 
     setState(() {});
   }
 
   @override
-  Widget build(
-      BuildContext context) {
+  Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text(
-          'Password Generator',
-        ),
-      ),
+      appBar: AppBar(title: const Text('Password Generator')),
       body: Padding(
-        padding:
-            const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(20),
         child: Column(
-          crossAxisAlignment:
-              CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(
-              'Length: ${length.toInt()}',
-            ),
+            Text('Length: ${length.toInt()}'),
 
             Slider(
               min: 8,
@@ -98,32 +78,27 @@ class _PasswordGeneratorScreenState
 
             CheckboxListTile(
               value: uppercase,
-              title: const Text(
-                  'Uppercase'),
+              title: const Text('Uppercase'),
               onChanged: (value) {
                 setState(() {
-                  uppercase =
-                      value!;
+                  uppercase = value!;
                 });
               },
             ),
 
             CheckboxListTile(
               value: lowercase,
-              title: const Text(
-                  'Lowercase'),
+              title: const Text('Lowercase'),
               onChanged: (value) {
                 setState(() {
-                  lowercase =
-                      value!;
+                  lowercase = value!;
                 });
               },
             ),
 
             CheckboxListTile(
               value: numbers,
-              title: const Text(
-                  'Numbers'),
+              title: const Text('Numbers'),
               onChanged: (value) {
                 setState(() {
                   numbers = value!;
@@ -133,8 +108,7 @@ class _PasswordGeneratorScreenState
 
             CheckboxListTile(
               value: symbols,
-              title: const Text(
-                  'Symbols'),
+              title: const Text('Symbols'),
               onChanged: (value) {
                 setState(() {
                   symbols = value!;
@@ -142,81 +116,51 @@ class _PasswordGeneratorScreenState
               },
             ),
 
-            const SizedBox(
-              height: 20,
-            ),
+            const SizedBox(height: 20),
 
             SizedBox(
               width: double.infinity,
               child: ElevatedButton(
-                onPressed:
-                    generatePassword,
-                child: const Text(
-                  'Generate',
-                ),
+                onPressed: generatePassword,
+                child: const Text('Generate'),
               ),
             ),
 
-            const SizedBox(
-              height: 20,
-            ),
+            const SizedBox(height: 20),
 
             SelectableText(
-  generatedPassword.isEmpty
-      ? 'No password generated yet'
-      : generatedPassword,
-  style: const TextStyle(
-    fontSize: 18,
-    fontWeight: FontWeight.bold,
-  ),
-),
-
-            const SizedBox(
-              height: 10,
+              generatedPassword.isEmpty
+                  ? 'No password generated yet'
+                  : generatedPassword,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
+
+            const SizedBox(height: 10),
 
             ElevatedButton(
               onPressed: () async {
+                if (generatedPassword.isEmpty) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    const SnackBar(
+                      content: Text('Click on Generate to create password'),
+                    ),
+                  );
 
-  if (generatedPassword.isEmpty) {
+                  return;
+                }
 
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(
-      const SnackBar(
-        content: Text(
-          'Click on Generate to create password',
-        ),
-      ),
-    );
+                await Clipboard.setData(ClipboardData(text: generatedPassword));
 
-    return;
-  }
+                if (!mounted) {
+                  return;
+                }
 
-  await Clipboard.setData(
-    ClipboardData(
-      text: generatedPassword,
-    ),
-  );
-
-  if (!mounted) {
-    return;
-  }
-
-  ScaffoldMessenger.of(
-    context,
-  ).showSnackBar(
-    const SnackBar(
-      content: Text(
-        'Password Copied',
-      ),
-    ),
-  );
-},
-              child: const Text(
-                'Copy Password',
-              ),
-            )
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(content: Text('Password Copied')),
+                );
+              },
+              child: const Text('Copy Password'),
+            ),
           ],
         ),
       ),

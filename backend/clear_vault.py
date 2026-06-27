@@ -4,9 +4,7 @@ conn = get_connection()
 
 cursor = conn.cursor()
 
-cursor.execute(
-    "DELETE FROM vault"
-)
+cursor.execute("DELETE FROM vault")
 
 conn.commit()
 conn.close()
